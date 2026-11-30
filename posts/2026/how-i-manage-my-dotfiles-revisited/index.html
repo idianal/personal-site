@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>How I Manage My Dotfiles, Revisited | Al Idian</title>
+
+    <meta name="description" content="Improvements to my five-year-old dotfiles setup let me add environment-specific configuration on top of a shared base.">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com"> 
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;700&amp;family=Merriweather&amp;display=swap">
+
+    <link rel="stylesheet" href="/css/syntax-highlight.css">
+    <link rel="stylesheet" href="/css/style.css">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
+    <link rel="manifest" href="/assets/favicon/site.webmanifest">
+</head>
+<body>
+    <header>
+        <h3 id="site-title" class="no-margin no-padding"><a href="/">Al Idian</a></h3>
+    </header>
+
+    <main>
+        
+<h2 id="post-title">How I Manage My Dotfiles, Revisited</h2>
+<p id="post-date" class="gray-text">2026-11-29</p>
+
+<h3>Five years later</h3>
+<p>In 2021, I wrote <a href="/posts/2021/how-i-manage-my-dotfiles">How I Manage My Dotfiles</a>.
+The system was simple: a shell script called <code>dotfiles</code> and a plain-text configuration file describing which symbolic links the script should create.</p>
+<p>I have been using that system ever since, and it has held up well.
+But one gap has become harder to ignore over time.</p>
+<p>The configuration file’s tag option let me choose <em>which</em> dotfiles to link on a given machine.
+What it could not do was vary <em>what is inside</em> those dotfiles.
+This matters most for work.</p>
+<p>For example, on my work machine, I use a different email for Git than the one I use for personal projects.
+I also have scripts and configuration that only make sense in a work context.
+None of this belongs in my personal dotfiles project.</p>
+<p>Until recently, my options were to commit work-specific configuration into my personal repository or to edit files by hand on my work machine.
+Neither appealed to me.</p>
+<h3>Adding override hooks</h3>
+<p>The fix turned out to be small.
+Each of my main dotfiles now loads an optional, machine-local file, usually as its very last step.
+Since it is loaded last, anything in the local file adds to or supersedes what came before it.
+If the local file does not exist, it is simply skipped.</p>
+<table>
+<thead>
+<tr>
+<th>Dotfile</th>
+<th>Local file</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.bashrc</code></td>
+<td><code>~/.bash_env.local</code></td>
+<td>PATH and environment variables (all shells)</td>
+</tr>
+<tr>
+<td><code>.bashrc</code></td>
+<td><code>~/.bashrc.local</code></td>
+<td>Aliases, functions and prompt (interactive only)</td>
+</tr>
+<tr>
+<td><code>.gitconfig</code></td>
+<td><code>~/.gitconfig.local</code></td>
+<td>Git settings</td>
+</tr>
+<tr>
+<td><code>.tmux.conf</code></td>
+<td><code>~/.tmux.local.conf</code></td>
+<td>tmux settings</td>
+</tr>
+<tr>
+<td><code>.vimrc</code></td>
+<td><code>~/.vimrc.local</code></td>
+<td>Vim settings</td>
+</tr>
+</tbody>
+</table>
+<p>Each application already has a way to include another file, so the hooks themselves are only a line or two.
+In <code>.gitconfig</code>, it is an <code>include</code>:</p>
+<pre class="language-ini"><code class="language-ini"><span class="token section"><span class="token punctuation">[</span><span class="token section-name selector">include</span><span class="token punctuation">]</span></span><br>    <span class="token key attr-name">path</span> <span class="token punctuation">=</span> <span class="token value attr-value">~/.gitconfig.local</span></code></pre>
+<p>In <code>.tmux.conf</code>, the <code>-q</code> flag keeps tmux quiet if the file is missing:</p>
+<pre class="language-bash"><code class="language-bash">source-file <span class="token parameter variable">-q</span> ~/.tmux.local.conf</code></pre>
+<p>In <code>.vimrc</code>, the <code>source</code> is guarded by a readability check:</p>
+<pre class="language-vim"><code class="language-vim"><span class="token keyword">if</span> <span class="token function">filereadable</span><span class="token punctuation">(</span><span class="token function">expand</span><span class="token punctuation">(</span><span class="token string">"~/.vimrc.local"</span><span class="token punctuation">)</span><span class="token punctuation">)</span><br>    <span class="token keyword">source</span> ~<span class="token operator">/</span><span class="token operator">.</span>vimrc<span class="token operator">.</span>local<br><span class="token keyword">endif</span></code></pre>
+<p>Bash gets two hooks rather than one.
+My <code>.bashrc</code> exits early for non-interactive shells, so anything after that point never applies to non-interactive shells, such as commands run over <code>ssh</code>.
+<code>~/.bash_env.local</code> is sourced <em>before</em> the early exit, which makes it the right place for PATH and environment variables.
+<code>~/.bashrc.local</code> is sourced at the very end, which makes it the right place for aliases, functions and prompt tweaks.</p>
+<pre class="language-bash"><code class="language-bash"><span class="token comment"># Machine-specific PATH and environment variables (applies to all shells)</span><br><span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-r</span> <span class="token string">"<span class="token environment constant">$HOME</span>/.bash_env.local"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> <span class="token builtin class-name">.</span> <span class="token string">"<span class="token environment constant">$HOME</span>/.bash_env.local"</span><br><br><span class="token punctuation">..</span>.<br><br><span class="token comment"># Machine-specific settings that add to or supersede the above</span><br><span class="token punctuation">[</span><span class="token punctuation">[</span> <span class="token parameter variable">-r</span> <span class="token string">"<span class="token environment constant">$HOME</span>/.bashrc.local"</span> <span class="token punctuation">]</span><span class="token punctuation">]</span> <span class="token operator">&amp;&amp;</span> <span class="token builtin class-name">.</span> <span class="token string">"<span class="token environment constant">$HOME</span>/.bashrc.local"</span></code></pre>
+<p>With these in place, using a different Git email at work is just a matter of placing a <code>~/.gitconfig.local</code> on my work machine:</p>
+<pre class="language-ini"><code class="language-ini"><span class="token section"><span class="token punctuation">[</span><span class="token section-name selector">user</span><span class="token punctuation">]</span></span><br>    <span class="token key attr-name">email</span> <span class="token punctuation">=</span> <span class="token value attr-value">idian.al@work.com</span></code></pre>
+<h3>A more portable configuration file</h3>
+<p>To make the hooks truly useful, I also had to revisit the configuration file.
+In 2021, it looked like this:</p>
+<pre class="language-text"><code class="language-text">linux   /home/idianal/dotfiles/git/gitconfig    /home/idianal/.gitconfig<br>linux   /home/idianal/dotfiles/vim/vimrc        /home/idianal/.vimrc<br>macos   /Users/idianal/dotfiles/bash/bashrc     /Users/idianal/.bashrc</code></pre>
+<p>Every path was absolute.
+This meant the configuration only worked if the repository was cloned to one exact location and my username was exactly <code>idianal</code>.
+It also meant the <code>linux</code> and <code>macos</code> sections were near duplicates of each other, differing only in their path prefixes.</p>
+<p>The <code>dotfiles</code> script now resolves relative paths:</p>
+<ol>
+<li>A relative target is resolved against the directory containing the configuration file.</li>
+<li>A relative link (or one starting with <code>~/</code>) is resolved against <code>$HOME</code>.</li>
+<li>Absolute paths are used as-is.</li>
+</ol>
+<p>So the two sections collapsed into one:</p>
+<pre class="language-text"><code class="language-text">personal    bash/bashrc       .bashrc<br>personal    bash/bash_aliases .bash_aliases<br>personal    bash/bash_profile .bash_profile<br>personal    git/gitconfig     .gitconfig<br>personal    tmux/tmux.conf    .tmux.conf<br>personal    vim/vimrc         .vimrc</code></pre>
+<p>The repository can now be cloned anywhere, by any user, and the configuration still works.</p>
+<h3>Putting it together</h3>
+<p>Where do the local files come from?
+I could create them by hand on each machine, but that would bring back the very problem I was trying to solve.</p>
+<p>Instead, I keep them in a separate work repository.
+That repository includes my personal dotfiles as a Git submodule, along with its own configuration file that links the <code>*.local</code> files into place.
+Since the configuration file now uses relative paths, the same <code>dotfiles</code> script works for both:</p>
+<pre class="language-bash"><code class="language-bash"><span class="token comment"># Link my personal dotfiles</span><br>$ personal/dotfiles <span class="token parameter variable">--file</span> personal/config <span class="token parameter variable">--tag</span> personal<br><br><span class="token comment"># Link my work additions and overrides</span><br>$ personal/dotfiles <span class="token parameter variable">--file</span> config <span class="token parameter variable">--tag</span> work</code></pre>
+<p>The first command sets up my usual environment.
+The second layers work-specific configuration on top of it.</p>
+<p>The result is a clean separation:</p>
+<ol>
+<li>My personal dotfiles stay generic.
+They know that a local override <em>might</em> exist, but nothing about what it contains.</li>
+<li>My work configuration lives entirely in the work repository.
+It never leaks into a public project.</li>
+<li>There is still only one script to maintain.</li>
+</ol>
+<h3>Still simple</h3>
+<p>When I wrote the original post, I listed minimal dependencies as one of the key benefits of my approach.
+I am happy to say that this has not changed.
+The hooks rely on nothing more than each application’s own ability to include another file, and the <code>dotfiles</code> script is still a short Bash script.</p>
+<p>It is a small change, but it solved the one problem I kept running into.
+I expect this setup to serve me well for another five years.</p>
+
+
+    </main>
+
+    <footer>
+        <p class="center-text no-margin no-padding">
+            <a href="https://github.com/idianal/personal-site/blob/main/LICENSE">MIT License</a> |
+            <a href="/feed.xml">RSS Feed</a>
+        </p>
+        <p class="center-text no-margin no-padding"><a href="https://github.com/idianal/personal-site">/idianal</a></p>
+    </footer>
+</body>
+</html>
