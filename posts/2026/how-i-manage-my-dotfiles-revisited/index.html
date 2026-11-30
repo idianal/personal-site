@@ -111,7 +111,7 @@ It also meant the <code>linux</code> and <code>macos</code> sections were near d
 <li>Absolute paths are used as-is.</li>
 </ol>
 <p>So the two sections collapsed into one:</p>
-<pre class="language-text"><code class="language-text">personal    bash/bashrc       .bashrc<br>personal    bash/bash_aliases .bash_aliases<br>personal    bash/bash_profile .bash_profile<br>personal    git/gitconfig     .gitconfig<br>personal    tmux/tmux.conf    .tmux.conf<br>personal    vim/vimrc         .vimrc</code></pre>
+<pre class="language-text"><code class="language-text">base    bash/bashrc         .bashrc<br>base    bash/bash_aliases   .bash_aliases<br>base    bash/bash_profile   .bash_profile<br>base    git/gitconfig       .gitconfig<br>base    tmux/tmux.conf      .tmux.conf<br>base    vim/vimrc           .vimrc</code></pre>
 <p>The repository can now be cloned anywhere, by any user, and the configuration still works.</p>
 <h3>Putting it together</h3>
 <p>Where do the local files come from?
@@ -119,7 +119,7 @@ I could create them by hand on each machine, but that would bring back the very 
 <p>Instead, I keep them in a separate work repository.
 That repository includes my personal dotfiles as a Git submodule, along with its own configuration file that links the <code>*.local</code> files into place.
 Since the configuration file now uses relative paths, the same <code>dotfiles</code> script works for both:</p>
-<pre class="language-bash"><code class="language-bash"><span class="token comment"># Link my personal dotfiles</span><br>$ personal/dotfiles <span class="token parameter variable">--file</span> personal/config <span class="token parameter variable">--tag</span> personal<br><br><span class="token comment"># Link my work additions and overrides</span><br>$ personal/dotfiles <span class="token parameter variable">--file</span> config <span class="token parameter variable">--tag</span> work</code></pre>
+<pre class="language-bash"><code class="language-bash"><span class="token comment"># Link my personal dotfiles</span><br>$ base/dotfiles <span class="token parameter variable">--file</span> base/config <span class="token parameter variable">--tag</span> base<br><br><span class="token comment"># Link my work additions and overrides</span><br>$ base/dotfiles <span class="token parameter variable">--file</span> config <span class="token parameter variable">--tag</span> work</code></pre>
 <p>The first command sets up my usual environment.
 The second layers work-specific configuration on top of it.</p>
 <p>The result is a clean separation:</p>

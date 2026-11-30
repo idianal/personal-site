@@ -91,7 +91,7 @@ It also meant the &lt;code&gt;linux&lt;/code&gt; and &lt;code&gt;macos&lt;/code&
 &lt;li&gt;Absolute paths are used as-is.&lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;So the two sections collapsed into one:&lt;/p&gt;
-&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;personal    bash/bashrc       .bashrc&lt;br&gt;personal    bash/bash_aliases .bash_aliases&lt;br&gt;personal    bash/bash_profile .bash_profile&lt;br&gt;personal    git/gitconfig     .gitconfig&lt;br&gt;personal    tmux/tmux.conf    .tmux.conf&lt;br&gt;personal    vim/vimrc         .vimrc&lt;/code&gt;&lt;/pre&gt;
+&lt;pre class=&quot;language-text&quot;&gt;&lt;code class=&quot;language-text&quot;&gt;base    bash/bashrc         .bashrc&lt;br&gt;base    bash/bash_aliases   .bash_aliases&lt;br&gt;base    bash/bash_profile   .bash_profile&lt;br&gt;base    git/gitconfig       .gitconfig&lt;br&gt;base    tmux/tmux.conf      .tmux.conf&lt;br&gt;base    vim/vimrc           .vimrc&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;The repository can now be cloned anywhere, by any user, and the configuration still works.&lt;/p&gt;
 &lt;h3&gt;Putting it together&lt;/h3&gt;
 &lt;p&gt;Where do the local files come from?
@@ -99,7 +99,7 @@ I could create them by hand on each machine, but that would bring back the very 
 &lt;p&gt;Instead, I keep them in a separate work repository.
 That repository includes my personal dotfiles as a Git submodule, along with its own configuration file that links the &lt;code&gt;*.local&lt;/code&gt; files into place.
 Since the configuration file now uses relative paths, the same &lt;code&gt;dotfiles&lt;/code&gt; script works for both:&lt;/p&gt;
-&lt;pre class=&quot;language-bash&quot;&gt;&lt;code class=&quot;language-bash&quot;&gt;&lt;span class=&quot;token comment&quot;&gt;# Link my personal dotfiles&lt;/span&gt;&lt;br&gt;$ personal/dotfiles &lt;span class=&quot;token parameter variable&quot;&gt;--file&lt;/span&gt; personal/config &lt;span class=&quot;token parameter variable&quot;&gt;--tag&lt;/span&gt; personal&lt;br&gt;&lt;br&gt;&lt;span class=&quot;token comment&quot;&gt;# Link my work additions and overrides&lt;/span&gt;&lt;br&gt;$ personal/dotfiles &lt;span class=&quot;token parameter variable&quot;&gt;--file&lt;/span&gt; config &lt;span class=&quot;token parameter variable&quot;&gt;--tag&lt;/span&gt; work&lt;/code&gt;&lt;/pre&gt;
+&lt;pre class=&quot;language-bash&quot;&gt;&lt;code class=&quot;language-bash&quot;&gt;&lt;span class=&quot;token comment&quot;&gt;# Link my personal dotfiles&lt;/span&gt;&lt;br&gt;$ base/dotfiles &lt;span class=&quot;token parameter variable&quot;&gt;--file&lt;/span&gt; base/config &lt;span class=&quot;token parameter variable&quot;&gt;--tag&lt;/span&gt; base&lt;br&gt;&lt;br&gt;&lt;span class=&quot;token comment&quot;&gt;# Link my work additions and overrides&lt;/span&gt;&lt;br&gt;$ base/dotfiles &lt;span class=&quot;token parameter variable&quot;&gt;--file&lt;/span&gt; config &lt;span class=&quot;token parameter variable&quot;&gt;--tag&lt;/span&gt; work&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;The first command sets up my usual environment.
 The second layers work-specific configuration on top of it.&lt;/p&gt;
 &lt;p&gt;The result is a clean separation:&lt;/p&gt;
