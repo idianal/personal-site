@@ -16,6 +16,7 @@ body {
     color: var(--color-foreground);
     background-color: var(--color-background);
     font-family: "Inconsolata", monospace;
+    margin: 8px;
 }
 
 main {
@@ -46,7 +47,7 @@ a {
 
 header {
     padding: 15px 5%;
-    margin: -10px -10px 10px -10px;
+    margin: -8px -8px 10px -8px;
     background-color: var(--color-background);
 }
 
@@ -71,7 +72,7 @@ td {
 
 #site-title,
 #site-title a {
-    color: var(--color-text);
+    color: var(--color-foreground);
 }
 
 #post-title {
